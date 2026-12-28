@@ -1,0 +1,22 @@
+{
+ "说明": "通用层默认档位。enforce=不过就拦；observe=只报不拦。项目层 project.json 的 gates 键可逐项覆盖。新检查先 observe，稳定一两次再改 enforce。",
+ "rules": "enforce",
+ "pin_fixed_commit": "enforce",
+ "cheap_checks_before_review": "enforce",
+ "report_six_sections": "observe",
+ "task_lint_six_sections": "observe",
+ "task_lint_review_pinned_sha": "observe",
+ "review_fix_round_verify": "enforce",
+ "fix_round_limit": "enforce",
+ "contract_frozen": "enforce",
+ "dispositions_complete": "enforce",
+ "task_lint_banned_words": "enforce",
+ "task_lint_design_owner": "observe",
+ "task_lint_scope_out": "observe",
+ "task_lint_size": "observe",
+ "task_lint_findings_block": "enforce",
+ "inflight_conflict": "observe",
+ "task_lint_banned_words_task": "observe",
+ "fix_round_restate": "enforce",
+ "ui_shots_last": "enforce"
+}

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Personal / machine-specific configs (copy from *.example.* locally)
+t3-skill/lead/references/projects.md
+t3-skill/lead/references/model-profiles.json

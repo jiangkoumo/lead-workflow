@@ -1,0 +1,10 @@
+#!/bin/sh
+# 提交前重算并暂存 MANIFEST.sha256：清单过期 sync.sh 在副本机器上会核对失败。
+# 启用一次：git config core.hooksPath .githooks
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if [ -n "$(git diff --name-only)" ]; then
+  echo "pre-commit：有未暂存的已跟踪文件改动，清单记的工作区内容会和提交不一致；先 git add 或 git stash" >&2
+  exit 1
+fi
+./manifest.sh >/dev/null || exit 1
+git add MANIFEST.sha256

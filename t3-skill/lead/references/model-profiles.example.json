@@ -1,0 +1,157 @@
+{
+  "说明": "请复制为 model-profiles.json（已加入 .gitignore），并对照你本机 T3 Code 的 orchestrator_capabilities 替换为实际可用的 instanceId / model / options。修改 active 即可全局切换默认档，或在对话中口头指定档位名覆盖本批。写手、独立验收、审阅保持跨厂商。",
+  "active": "default",
+  "profiles": {
+    "default": {
+      "label": "日常主力（按难度分层选写手 + 跨厂商独立审阅）",
+      "coordinator_recommended": {
+        "instanceId": "<your-coordinator-provider>",
+        "model": "<your-strong-reasoning-model>",
+        "options": {}
+      },
+      "writer": {
+        "simple": {
+          "note": "简单机械任务（只读调研、脚本/证据批处理、小修）",
+          "instanceId": "<provider-fast>",
+          "model": "<fast-model-id>",
+          "options": {},
+          "alternatives": [
+            {
+              "instanceId": "<provider-fast-alt>",
+              "model": "<fast-alt-model-id>",
+              "options": {}
+            }
+          ]
+        },
+        "medium": {
+          "note": "常规偏难开发、根因定位、返修",
+          "instanceId": "<provider-a>",
+          "model": "<strong-model-a>",
+          "options": {}
+        },
+        "hard": {
+          "note": "极难根因画像、复杂并发/架构改动",
+          "instanceId": "<provider-b>",
+          "model": "<flagship-model-b>",
+          "options": {}
+        }
+      },
+      "accept_test": {
+        "note": "独立验收用例（确保与写手不同厂商）",
+        "instanceId": "<provider-b>",
+        "model": "<mid-strong-model-b>",
+        "options": {}
+      },
+      "review": {
+        "full": {
+          "note": "首次全量审阅 / 高难度审阅（与写手不同厂商）",
+          "instanceId": "<provider-c>",
+          "model": "<reviewer-model-high>",
+          "options": {}
+        },
+        "verify": {
+          "note": "返修增量复核 / 小卡审阅",
+          "instanceId": "<provider-c>",
+          "model": "<reviewer-model-fast>",
+          "options": {}
+        }
+      }
+    },
+    "strict-review": {
+      "label": "强审阅档（外来 PR / 高风险首审用旗舰模型，增量复核用轻量跨厂商模型）",
+      "coordinator_recommended": {
+        "instanceId": "<your-coordinator-provider>",
+        "model": "<your-strong-reasoning-model>",
+        "options": {}
+      },
+      "writer": {
+        "simple": {
+          "note": "简单机械任务",
+          "instanceId": "<provider-fast>",
+          "model": "<fast-model-id>",
+          "options": {}
+        },
+        "medium": {
+          "note": "常规偏难开发、返修",
+          "instanceId": "<provider-a>",
+          "model": "<strong-model-a>",
+          "options": {}
+        },
+        "hard": {
+          "note": "高难开发（避开首审旗舰厂商）",
+          "instanceId": "<provider-a>",
+          "model": "<flagship-model-a>",
+          "options": {}
+        }
+      },
+      "accept_test": {
+        "note": "独立验收用例",
+        "instanceId": "<provider-c>",
+        "model": "<mid-strong-model-c>",
+        "options": {}
+      },
+      "review": {
+        "full": {
+          "note": "首次全量深审（若写手同厂，自动回落另一厂商）",
+          "instanceId": "<provider-b>",
+          "model": "<flagship-model-b>",
+          "options": {}
+        },
+        "verify": {
+          "note": "返修增量复核",
+          "instanceId": "<provider-c>",
+          "model": "<reviewer-model-fast>",
+          "options": {}
+        }
+      }
+    },
+    "budget": {
+      "label": "省额度档（写手统一高性价比模型 + 跨厂商独立审阅）",
+      "coordinator_recommended": {
+        "instanceId": "<your-coordinator-provider>",
+        "model": "<your-strong-reasoning-model>",
+        "options": {}
+      },
+      "writer": {
+        "simple": {
+          "note": "简单机械任务",
+          "instanceId": "<provider-budget>",
+          "model": "<budget-model-id>",
+          "options": {}
+        },
+        "medium": {
+          "note": "常规任务",
+          "instanceId": "<provider-budget>",
+          "model": "<budget-model-id>",
+          "options": {}
+        },
+        "hard": {
+          "note": "偏难任务（拉高推理预算）",
+          "instanceId": "<provider-budget>",
+          "model": "<budget-model-id>",
+          "options": {}
+        }
+      },
+      "accept_test": {
+        "note": "独立验收用例（避开写手厂商）",
+        "instanceId": "<provider-fast>",
+        "model": "<fast-model-id>",
+        "options": {}
+      },
+      "review": {
+        "full": {
+          "note": "首次全量审阅",
+          "instanceId": "<provider-c>",
+          "model": "<reviewer-model-high>",
+          "options": {}
+        },
+        "verify": {
+          "note": "返修增量复核",
+          "instanceId": "<provider-c>",
+          "model": "<reviewer-model-fast>",
+          "options": {}
+        }
+      }
+    }
+  }
+}
