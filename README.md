@@ -125,9 +125,10 @@ python3 -B ~/lead-workflow/tools/gate.py --project "$PROJ" accept \
 
 Choose the lightest tier that matches the risk of the task:
 
-- **Light**: Single-file fixes, copy/style tweaks, or repos without a project layer — write task sheet → launch writer thread → optional cross-vendor review thread.
-- **Standard Gate**: Regular features, bugfixes, multi-card parallel batches — `task_lint` + `inflight` → writer thread → `gate.py pin` + cross-vendor review → `dispose` / fix loop → `gate.py accept`.
-- **Full Isolation**: Core modules, concurrency/locks/timeouts, persistence formats, high regression risk — Standard Gate + mandatory ownership design section + independent acceptance-test thread (must fail on base, pass on head) + diff-triggered reliability checklist.
+- **Tier 0 — Fast-Track (Skip Review)**: Pure docs/README/comments/typos/formatting, or obvious single-file fixes ≤ 15 logic lines (vetoed if touching locks/concurrency, persistence schemas, public API/CLI contracts, or security) — single fast worker runs targeted lint/tests, coordinator eyeballs the diff and accepts with zero review threads.
+- **Tier 1 — Light**: 1–3 file small fixes or repos without a project layer — concise sheet (≤ 50 lines) → writer thread → optional lightweight `VERIFY` only if non-obvious.
+- **Tier 2 — Standard Fast-Lane (Default)**: 80% of regular features, bugfixes, and PRs — concise sheet (≤ 80 lines) + `task_lint`/`inflight` → writer thread → `gate.py pin` + 1 cross-vendor review (reviewer runs inversion probe inline) → `dispose` / fix loop → `gate.py accept`.
+- **Tier 3 — Full Isolation (High-Risk Only)**: Core concurrency/locks/timeouts, persistence formats, major architecture changes — Standard Fast-Lane + mandatory ownership design section + independent acceptance-test thread (must fail on base, pass on head) + diff-triggered reliability checklist.
 
 ---
 
