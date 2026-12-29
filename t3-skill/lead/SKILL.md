@@ -7,7 +7,7 @@ description: "在 T3 Code 里由当前顶层 thread 作为协调手，以独立�
 
 通用层根目录 `$G`（即本仓库本地路径，例如 `~/lead-workflow`，含 `templates/`、`tools/`、`gates.default.json`）。
 
-> **核心形态**：写手、独立验收、审阅、返修及前置环境准备**一律用 `t3_thread_launch` 起独立顶层 thread**，**不用 `delegate_task` 子代理**，也不拉原生 subagent 代替派单。协调手**只指挥不亲自下场**（不写业务代码、不跑编译/测试/CI、不 SSH 到远端搭环境排错；环境清理/同步这类执行活同样派轻量独立线程去目标机本地做）。
+> **核心形态**：写手、独立验收、审阅、返修**一律用 `t3_thread_launch` 起独立顶层 thread**，**不用 `delegate_task` 子代理**，也不拉原生 subagent 代替派单。协调手**只指挥不亲自写业务代码或跑重编译/全量测试/benchmark**；但 **≤ 1 分钟轻量只读/运维杂活**（查盘余/槽位、删旧目录/worktree、`git fetch`）直接顺手执行，**不写单、不起独立线程**（仅耗时较长的远端环境搭建/批量同步才派轻量独立线程）。
 
 ## 按需加载参考（渐进读取，省 Token）
 
@@ -25,8 +25,8 @@ description: "在 T3 Code 里由当前顶层 thread 作为协调手，以独立�
 | 档位 | 适用场景 | 执行路径 |
 | --- | --- | --- |
 | **轻量档** | 单文件小修、文案/样式微调、无项目层新仓 | 写任务单到固定目录 → `t3_thread_launch` 写手 → 必要时跨厂商起 1 审阅 thread。 |
-| **标准闸门档** | 常规功能/Bugfix、中型改动、多任务并行 | `S1` 写单 + `task_lint`（含 `inflight` 冲突检查）→ `S2` 写手 thread → `S4` 固定提交（`gate.py pin` 或固定 SHA 审阅单）+ 跨厂商审阅 → `S5` 复核处置/返修 → `S6` 收单解读。 |
-| **完整隔离档** | 核心模块、并发/锁/超时、持久化格式、高风险大卡 | 标准闸门档 + `S1` 必写「设计（线程/锁所有权）」+ `S3` 独立验收用例 thread（旧头失败、新头通过）+ 首轮全量审阅 + `checklist.py` 核对。 |
+| **标准闸门档（默认快车道）** | 80% 常规功能/Bugfix/PR、多任务并行 | `S1` 精简单 + `task_lint` → `S2` 写手（编码+自测）→ `S4` 固定提交 + **1 次跨厂商审阅**（审阅者顺手跑反转探针，不单开 `TEST-*`/`EV-*`）→ `S5` 处置/返修 → `S6` 收单。 |
+| **完整隔离档（仅高风险）** | 核心并发/锁/超时、持久化格式、高回归大卡 | 标准闸门档 + `S1` 必写「设计（线程/锁所有权）」+ `S3` 独立验收用例 thread（旧头失败、新头通过）+ 首轮全量审阅 + `checklist.py` 核对。 |
 
 ## 硬规矩
 
@@ -43,6 +43,10 @@ description: "在 T3 Code 里由当前顶层 thread 作为协调手，以独立�
    - 回收子线程结果优先用 `outputSchema` + `t3_thread_wait(untilOutput: true)` 或直接读报告文件 `$OUT/REPORT.md`；需要读对话时用 `t3_thread_read(view: "messages", limit: 6, maxCharsPerItem: 1500)`，**严禁**对正常线程拉 `view: "activity"` 全量工具过程；
    - 写单/审阅单要求长日志落 `$OUT/logs/*.log`，报告本体控制在 ≤ 15 KB（每条摘录 ≤ 15 行）；
    - 巡检只调 `t3_thread_list`，对仍在跑且无 `waitingForInput` 的线程**绝不逐个 `t3_thread_read`**。
+10. **防过度流程（提速红线，详单见 [decomposition.md](references/decomposition.md)）**：
+   - **免审白名单**：研究/评论/文档草稿与纯调研由协调手自核，**禁开跨厂商 `REV`/`VERIFY`**；无冲突或机械 Rebase/Sync 过 CI 即免审（仅解实质逻辑冲突 >30 行才派 1 次轻量 `VERIFY`）；
+   - **砍冗余中间线程**：不再每 PR 单开 `EV-*` 线程（写手终态顺手出，或推送前聚合成 1 个 `EV-BATCH`）；能独立合入的 PR **单发快合**，不在本地攒多分支与 `main` 反复撞冲突；
+   - **任务单限长 ≤ 80 行（≤ 5 KB）**：只写目标、基点/SHA、验收命令、范围外、报告路径，公共规矩写 1 行路径引用，不每单贴长文。
 
 ## T3 协作能力速查（模板见 [t3-features.md](references/t3-features.md)）
 
