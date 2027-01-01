@@ -98,4 +98,4 @@ python3 -B "$G/tools/task_lint.py" [--project "$P"] \
 1. 走 `gate.py` 的跑 `gate.py accept --dir "$C/gate-r<n>" --report "<写手报告>"`（纯注释可加 `--comment-only`）。
 2. 确认无未授权 push；**立刻 `delete_scheduled_task` 删掉本批巡检任务**。
 3. 长细节写进 `$OUT/EXPLAIN-zh.md`，按模板 E 回复用户（性能/多卡先 `html_preview` + `html_render` 出图），等用户确认合入/推送/开 PR。
-4. 用户确认收尾后：`t3_thread_organize(settle)` 批量收尾已完成子线程、`unpin` 协调手；用户明确点头推 PR 后挂 `link_pull_request` + `watch_pull_request`（交回前 `unwatch_pull_request`）。
+4. 用户确认收尾后：`t3_thread_organize(settle)` 批量收尾已完成子线程、`unpin` 协调手；确认不再重编后顺手清理本卡绕开 worktree 建在外部的 `*target*` / `CARGO_TARGET_DIR` 等编译产物目录（删前核对无活跃构建进程且内部无挂载；**保留**报告、日志、补丁与证据目录，防止磁盘爆满）；用户明确点头推 PR 后挂 `link_pull_request` + `watch_pull_request`（交回前 `unwatch_pull_request`）。
